@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-
+// Cek apakah user sudah login
 if (!isset($_SESSION['username'])) {
     header("Location: index.php");
     exit;
@@ -9,24 +9,25 @@ if (!isset($_SESSION['username'])) {
 
 $username = $_SESSION['username'];
 
+// Data barang
 $kode_barang = ['BRG001', 'BRG002', 'BRG003', 'BRG004', 'BRG005'];
 $nama_barang = ['Pulpen', 'Buku Tulis', 'Penghapus', 'Penggaris', 'Spidol'];
 $harga_barang = [3000, 7000, 2000, 5000, 8000];
 
+// Menampung nilai random transaksi
 $beli = [];
 $jumlah = [];
 $total = [];
 $grandtotal = 0;
 
-
 $jumlah_transaksi = 5;
 
+// Generate transaksi random
 for ($i = 0; $i < $jumlah_transaksi; $i++) {
-   
     $indexBarang = rand(0, count($kode_barang) - 1);
-    $beli[$i] = $indexBarang;
 
-    $jumlah[$i] = rand(1, 5);
+    $beli[$i] = $indexBarang;
+    $jumlah[$i] = rand(1, 5); // jumlah beli random 1–5
 }
 ?>
 <!DOCTYPE html>
@@ -47,10 +48,6 @@ for ($i = 0; $i < $jumlah_transaksi; $i++) {
             padding: 20px;
             box-shadow: 0 0 8px rgba(0,0,0,0.1);
         }
-        h1, h2 {
-            text-align: center;
-            margin: 0 0 10px 0;
-        }
         .header {
             display: flex;
             justify-content: space-between;
@@ -65,13 +62,10 @@ for ($i = 0; $i < $jumlah_transaksi; $i++) {
             border-radius: 4px;
             font-size: 14px;
         }
-        .logout-btn:hover {
-            background: #c82333;
-        }
         table {
             width: 100%;
-            border-collapse: collapse;
             margin-top: 10px;
+            border-collapse: collapse;
         }
         table, th, td {
             border: 1px solid #999;
@@ -79,7 +73,6 @@ for ($i = 0; $i < $jumlah_transaksi; $i++) {
         th, td {
             padding: 8px;
             text-align: center;
-            font-size: 14px;
         }
         th {
             background: #e9ecef;
@@ -88,22 +81,19 @@ for ($i = 0; $i < $jumlah_transaksi; $i++) {
             margin-top: 15px;
             font-size: 15px;
         }
-        .summary div {
-            margin: 3px 0;
-        }
     </style>
 </head>
 <body>
 
 <div class="wrapper">
+    
     <div class="header">
         <div>
             <strong>-- POLGAN MART --</strong><br>
             Selamat datang, <strong><?php echo htmlspecialchars($username); ?></strong>
         </div>
-        <div>
-            <a class="logout-btn" href="logout.php">Logout</a>
-        </div>
+
+        <a class="logout-btn" href="logout.php">Logout</a>
     </div>
 
     <h2>Daftar Penjualan (Random)</h2>
@@ -113,15 +103,13 @@ for ($i = 0; $i < $jumlah_transaksi; $i++) {
             <th>No</th>
             <th>Kode Barang</th>
             <th>Nama Barang</th>
-            <th>Harga Satuan</th>
-            <th>Jumlah Beli</th>
+            <th>Harga</th>
+            <th>Jumlah</th>
             <th>Total</th>
         </tr>
 
         <?php
         $no = 1;
-        $grandtotal = 0; 
-
 
         foreach ($beli as $key => $indexBarang) {
             $kode = $kode_barang[$indexBarang];
@@ -130,9 +118,8 @@ for ($i = 0; $i < $jumlah_transaksi; $i++) {
             $qty   = $jumlah[$key];
 
             $subtotal = $harga * $qty;
-            $total[$key] = $subtotal; 
             $grandtotal += $subtotal;
-            ?>
+        ?>
             <tr>
                 <td><?php echo $no++; ?></td>
                 <td><?php echo $kode; ?></td>
@@ -144,11 +131,11 @@ for ($i = 0; $i < $jumlah_transaksi; $i++) {
         <?php } ?>
     </table>
 
-    <?php
-
+    <?php  
+    // Menentukan diskon
     if ($grandtotal < 50000) {
         $diskonPersen = 5;
-    } elseif ($grandtotal >= 50000 && $grandtotal <= 100000) {
+    } elseif ($grandtotal <= 100000) {
         $diskonPersen = 10;
     } else {
         $diskonPersen = 15;
@@ -159,10 +146,11 @@ for ($i = 0; $i < $jumlah_transaksi; $i++) {
     ?>
 
     <div class="summary">
-        <div><strong>Total Belanja:</strong> Rp <?php echo number_format($grandtotal, 0, ',', '.'); ?></div>
-        <div><strong>Diskon (<?php echo $diskonPersen; ?>%):</strong> Rp <?php echo number_format($diskonNominal, 0, ',', '.'); ?></div>
-        <div><strong>Total Bayar Akhir:</strong> Rp <?php echo number_format($totalAkhir, 0, ',', '.'); ?></div>
+        <p><strong>Total Belanja:</strong> Rp <?php echo number_format($grandtotal, 0, ',', '.'); ?></p>
+        <p><strong>Diskon (<?php echo $diskonPersen; ?>%):</strong> Rp <?php echo number_format($diskonNominal, 0, ',', '.'); ?></p>
+        <p><strong>Total Akhir:</strong> Rp <?php echo number_format($totalAkhir, 0, ',', '.'); ?></p>
     </div>
+
 </div>
 
 </body>
